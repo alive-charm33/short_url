@@ -21,7 +21,9 @@ async function handleUserSignup(req, res) {
             req.flash('error', 'User already exists');
             return res.redirect('/signup');
         }
-        throw error;
+        console.error('Signup error:', error);
+        req.flash('error', 'Something went wrong. Please try again.');
+        return res.redirect('/signup');
     }
 }
 
