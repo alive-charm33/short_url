@@ -3,10 +3,11 @@ const {
     handleGenerateNewShortURL,
     handleGetAnalytics,
 } = require("../controllers/url");
+const { restrictToLoggedInUserOnly } = require("../middlewares/auth");
 
 const router = express.Router();
 
-router.post("/", handleGenerateNewShortURL);
+router.post("/", restrictToLoggedInUserOnly, handleGenerateNewShortURL);
 
 router.get("/analytics/:shortId", handleGetAnalytics);
 

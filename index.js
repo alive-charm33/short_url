@@ -1,11 +1,13 @@
 const express = require("express");
 const path = require("path");
+const cookieParser = require("cookie-parser");
 
 const { connectToMongoDB } = require("./connect");
 const urlRoute = require("./routes/url");
 const staticRoute = require("./routes/staticRouter");
+const { checkForAuthenticationCookie } = require("./middlewares/auth");
 
-const userRoute=require('./routes/user')
+const userRoute = require('./routes/user');
 
 const URL = require("./models/url");
 
@@ -24,11 +26,16 @@ app.set("views", path.resolve("./views"));
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser());
+app.use(checkForAuthenticationCookie('token'));
+
+// Login route
+app.get('/login', (req, res) => res.render('login', { error: req.query.error || null }));
 
 // Routes
 app.use("/", staticRoute);
 app.use("/url", urlRoute);
-app.use("/user",userRoute);
+app.use("/user", userRoute);
 
 // Redirect Route
 app.get("/:shortId", async (req, res) => {

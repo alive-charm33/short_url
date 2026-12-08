@@ -68,12 +68,38 @@
             text-decoration:none;
             color:blue;
         }
+
+        nav{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:20px;
+            padding:10px 0;
+            border-bottom:1px solid #ddd;
+        }
+
+        nav a{
+            margin-left:15px;
+        }
     </style>
 
 </head>
 <body>
 
 <div class="container">
+
+    <nav>
+        <span><strong>Short URL</strong></span>
+        <span>
+            <% if (locals.user) { %>
+                Hello, <%= user.name %>
+                <a href="/user/logout">Logout</a>
+            <% } else { %>
+                <a href="/login">Login</a>
+                <a href="/signup">Sign Up</a>
+            <% } %>
+        </span>
+    </nav>
 
     <h1>Short URL</h1>
 

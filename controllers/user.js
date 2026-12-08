@@ -1,36 +1,48 @@
-// const User=require('../models/user')
-
-// async function handleUserSignup(req,res){
-//     const {name,email,password}=req.body;
-//     await User.create({
-//         name,email,password,
-//     });
-//     return res.render("home");
-// }
-
-// module.exports={
-//     handleUserSignup,
-// }
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 const User = require("../models/user");
 
 async function handleUserSignup(req, res) {
     const { name, email, password } = req.body;
 
-    const existingUser = await User.findOne({ email });
+    try {
+        const hashedPassword = await bcrypt.hash(password, 10);
 
-    if (existingUser) {
-        return res.send("User already exists. Please login.");
+        await User.create({
+            name,
+            email,
+            password: hashedPassword,
+        });
+
+        return res.redirect("/");
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.redirect('/signup?error=User+already+exists');
+        }
+        throw error;
     }
+}
 
-    await User.create({
-        name,
-        email,
-        password,
-    });
+async function handleUserLogin(req, res) {
+    const { email, password } = req.body;
 
-    return res.redirect("/");
+    const user = await User.findOne({ email });
+    if (!user) return res.redirect('/login?error=Invalid+credentials');
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) return res.redirect('/login?error=Invalid+credentials');
+
+    const token = jwt.sign(
+        { _id: user._id, name: user.name, email: user.email },
+        'secret@123',
+        { expiresIn: '1d' }
+    );
+
+    res.cookie('token', token, { httpOnly: true });
+    return res.redirect('/');
 }
 
 module.exports = {
     handleUserSignup,
+    handleUserLogin,
 };

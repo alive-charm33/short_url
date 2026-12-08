@@ -1,0 +1,23 @@
+Syntax check: node -e "require('./index.js')"
+
+Output:
+  Server started at PORT 8001
+  MongoDB Connected
+
+Result: PASS — no require/syntax errors. The app started successfully and connected to MongoDB.
+
+All 14 tasks completed:
+  1. npm install nanoid@3 bcrypt jsonwebtoken cookie-parser — installed successfully
+  2. models/url.js — added createdBy field
+  3. controllers/url.js — added createdBy to URL.create, added null-check in handleGetAnalytics
+  4. controllers/user.js — rewrote with bcrypt hashing, duplicate-key redirect, handleUserLogin with JWT
+  5. middlewares/auth.js — created with checkForAuthenticationCookie and restrictToLoggedInUserOnly
+  6. index.js — added cookie-parser, auth middleware, GET /login route
+  7. routes/user.js — added POST /login and GET /logout
+  8. routes/url.js — added restrictToLoggedInUserOnly to POST /
+  9. routes/staticRouter.js — user-scoped URL query, passes user to render
+ 10. views/login.ejs — created login form
+ 11. views/signup.ejs — added error display block
+ 12. views/home.ejs — added user-aware nav bar
+ 13. url.js (root) — deleted
+ 14. views/script.js — deleted
