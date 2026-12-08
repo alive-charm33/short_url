@@ -1,0 +1,41 @@
+Bugfix Verification Results
+===========================
+
+Bug 1: .gitignore UTF-16 LE encoding
+--------------------------------------
+Fix applied: Rewrote .gitignore as UTF-8 without BOM (first byte: 46 = '.').
+Content:
+  .env
+  node_modules/
+
+Verification:
+  $ git check-ignore -v .env
+  .gitignore:1:.env    .env        ← PASS: git reads the file and ignores .env
+
+  $ git status
+  .env does NOT appear as untracked or modified.  ← PASS: .env is properly ignored.
+
+
+Bug 2: `const URL` shadowing global WHATWG URL class
+------------------------------------------------------
+Fix applied: Renamed Mongoose model import in controllers/url.js:
+  Before: const URL = require("../models/url");
+  After:  const URLModel = require("../models/url");
+
+All Mongoose calls updated:
+  URL.findOne   → URLModel.findOne   (3 occurrences)
+  URL.create    → URLModel.create    (1 occurrence)
+  URL.deleteOne → URLModel.deleteOne (1 occurrence)
+
+The validation call `new URL(body.url)` left unchanged — now correctly refers
+to the global WHATWG URL constructor.
+
+
+Server startup test
+-------------------
+  $ node -e "require('dotenv').config(); require('./index.js')"
+  Output:
+    ✔ injected env (4) from .env
+    Server started at PORT 8001
+    MongoDB Connected
+  Result: PASS — no errors on startup.

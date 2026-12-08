@@ -1,5 +1,5 @@
 const { nanoid } = require("nanoid");
-const URL = require("../models/url");
+const URLModel = require("../models/url");
 const QRCode = require('qrcode');
 
 async function handleGenerateNewShortURL(req, res) {
@@ -33,7 +33,7 @@ async function handleGenerateNewShortURL(req, res) {
             return res.redirect('/');
         }
 
-        const existing = await URL.findOne({ shortId: customAlias });
+        const existing = await URLModel.findOne({ shortId: customAlias });
         if (existing) {
             req.flash('error', 'Alias already taken');
             return res.redirect('/');
@@ -44,7 +44,7 @@ async function handleGenerateNewShortURL(req, res) {
         shortID = nanoid(8);
     }
 
-    await URL.create({
+    await URLModel.create({
         shortId: shortID,
         redirectURL: body.url,
         visitHistory: [],
@@ -58,7 +58,7 @@ async function handleGenerateNewShortURL(req, res) {
 async function handleGetAnalytics(req, res) {
     const shortId = req.params.shortId;
 
-    const result = await URL.findOne({ shortId });
+    const result = await URLModel.findOne({ shortId });
 
     if (!result) return res.status(404).json({ error: 'Short URL not found' });
 
@@ -71,17 +71,17 @@ async function handleGetAnalytics(req, res) {
 
 async function handleDeleteURL(req, res) {
     const { shortId } = req.params;
-    const url = await URL.findOne({ shortId });
+    const url = await URLModel.findOne({ shortId });
     if (!url) return res.status(404).json({ error: 'Not found' });
     if (url.createdBy?.toString() !== req.user._id.toString()) return res.status(403).json({ error: 'Forbidden' });
-    await URL.deleteOne({ shortId });
+    await URLModel.deleteOne({ shortId });
     req.flash('success', 'URL deleted successfully');
     return res.redirect('/');
 }
 
 async function handleGetQRCode(req, res) {
     const { shortId } = req.params;
-    const url = await URL.findOne({ shortId });
+    const url = await URLModel.findOne({ shortId });
     if (!url) return res.status(404).send('Not found');
     const shortURL = `http://localhost:${process.env.PORT || 8001}/${shortId}`;
     const qrDataURL = await QRCode.toDataURL(shortURL);
