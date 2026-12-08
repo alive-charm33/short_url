@@ -24,22 +24,26 @@ async function handleUserSignup(req, res) {
 }
 
 async function handleUserLogin(req, res) {
-    const { email, password } = req.body;
+    try {
+        const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
-    if (!user) return res.redirect('/login?error=Invalid+credentials');
+        const user = await User.findOne({ email });
+        if (!user) return res.redirect('/login?error=Invalid+credentials');
 
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) return res.redirect('/login?error=Invalid+credentials');
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) return res.redirect('/login?error=Invalid+credentials');
 
-    const token = jwt.sign(
-        { _id: user._id, name: user.name, email: user.email },
-        'secret@123',
-        { expiresIn: '1d' }
-    );
+        const token = jwt.sign(
+            { _id: user._id, name: user.name, email: user.email },
+            process.env.JWT_SECRET,
+            { expiresIn: '1d' }
+        );
 
-    res.cookie('token', token, { httpOnly: true });
-    return res.redirect('/');
+        res.cookie('token', token, { httpOnly: true });
+        return res.redirect('/');
+    } catch (error) {
+        return res.redirect('/login?error=Invalid+credentials');
+    }
 }
 
 module.exports = {

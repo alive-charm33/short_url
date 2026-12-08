@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require("express");
 const path = require("path");
 const cookieParser = require("cookie-parser");
@@ -12,10 +13,9 @@ const userRoute = require('./routes/user');
 const URL = require("./models/url");
 
 const app = express();
-const PORT = 8001;
 
 // MongoDB Connection
-connectToMongoDB("mongodb://localhost:27017/short_url")
+connectToMongoDB(process.env.MONGO_URI)
     .then(() => console.log("MongoDB Connected"))
     .catch((err) => console.log(err));
 
@@ -65,6 +65,6 @@ app.get("/:shortId", async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`Server started at PORT ${PORT}`);
+app.listen(process.env.PORT, () => {
+    console.log(`Server started at PORT ${process.env.PORT}`);
 });
