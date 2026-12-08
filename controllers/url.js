@@ -83,7 +83,8 @@ async function handleGetQRCode(req, res) {
     const { shortId } = req.params;
     const url = await URLModel.findOne({ shortId });
     if (!url) return res.status(404).send('Not found');
-    const shortURL = `http://localhost:${process.env.PORT || 8001}/${shortId}`;
+    const baseURL = process.env.BASE_URL || `http://localhost:${process.env.PORT || 8001}`;
+    const shortURL = `${baseURL}/${shortId}`;
     const qrDataURL = await QRCode.toDataURL(shortURL);
     return res.json({ qr: qrDataURL });
 }
