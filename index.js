@@ -2,6 +2,8 @@ require('dotenv').config();
 const express = require("express");
 const path = require("path");
 const cookieParser = require("cookie-parser");
+const session = require("express-session");
+const flash = require("connect-flash");
 
 const { connectToMongoDB } = require("./connect");
 const urlRoute = require("./routes/url");
@@ -27,10 +29,24 @@ app.set("views", path.resolve("./views"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
+
+// Session & Flash
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+}));
+app.use(flash());
+app.use((req, res, next) => {
+    res.locals.success = req.flash('success');
+    res.locals.error = req.flash('error');
+    next();
+});
+
 app.use(checkForAuthenticationCookie('token'));
 
 // Login route
-app.get('/login', (req, res) => res.render('login', { error: req.query.error || null }));
+app.get('/login', (req, res) => res.render('login'));
 
 // Routes
 app.use("/", staticRoute);
@@ -55,7 +71,7 @@ app.get("/:shortId", async (req, res) => {
         );
 
         if (!entry) {
-            return res.status(404).send("Short URL Not Found");
+            return res.status(404).render('404');
         }
 
         return res.redirect(entry.redirectURL);
@@ -64,6 +80,9 @@ app.get("/:shortId", async (req, res) => {
         return res.status(500).send("Internal Server Error");
     }
 });
+
+// 404 catch-all
+app.use((req, res) => res.status(404).render('404'));
 
 app.listen(process.env.PORT, () => {
     console.log(`Server started at PORT ${process.env.PORT}`);

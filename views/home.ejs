@@ -6,80 +6,149 @@
     <title>Short URL</title>
 
     <style>
-        *{
-            margin:0;
-            padding:0;
-            box-sizing:border-box;
-            font-family:Arial, Helvetica, sans-serif;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
         }
 
-        body{
-            padding:40px;
-            background:#f5f5f5;
+        body {
+            padding: 40px;
+            background: #f5f5f5;
         }
 
-        .container{
-            width:900px;
-            margin:auto;
+        .container {
+            width: 960px;
+            margin: auto;
         }
 
-        h1{
-            margin-bottom:20px;
+        h1 {
+            margin-bottom: 20px;
         }
 
-        form{
-            display:flex;
-            gap:10px;
-            margin-bottom:30px;
+        .alert-error {
+            color: #721c24;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            padding: 10px 16px;
+            margin-bottom: 15px;
         }
 
-        input{
-            flex:1;
-            padding:10px;
-            font-size:16px;
+        .alert-success {
+            color: #155724;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+            padding: 10px 16px;
+            margin-bottom: 15px;
         }
 
-        button{
-            padding:10px 20px;
-            cursor:pointer;
+        form.shorten-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
         }
 
-        table{
-            width:100%;
-            border-collapse:collapse;
+        form.shorten-form input[name="url"] {
+            flex: 2;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
         }
 
-        th,td{
-            border:1px solid #ddd;
-            padding:10px;
-            text-align:left;
+        form.shorten-form input[name="customAlias"] {
+            flex: 1;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            min-width: 180px;
         }
 
-        th{
-            background:#222;
-            color:white;
+        form.shorten-form button {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
         }
 
-        tr:nth-child(even){
-            background:#f9f9f9;
+        form.shorten-form button:hover {
+            background: #0056b3;
         }
 
-        a{
-            text-decoration:none;
-            color:blue;
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
         }
 
-        nav{
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            margin-bottom:20px;
-            padding:10px 0;
-            border-bottom:1px solid #ddd;
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
         }
 
-        nav a{
-            margin-left:15px;
+        th {
+            background: #222;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        a {
+            text-decoration: none;
+            color: blue;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        nav a {
+            margin-left: 15px;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn-delete:hover {
+            background: #a71d2a;
+        }
+
+        .btn-qr {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-left: 4px;
+        }
+
+        .btn-qr:hover {
+            background: #495057;
         }
     </style>
 
@@ -103,42 +172,51 @@
 
     <h1>Short URL</h1>
 
-    <form action="/url" method="POST">
+    <% if (error && error.length) { %>
+        <div class="alert-error"><%= error[0] %></div>
+    <% } %>
 
+    <% if (success && success.length) { %>
+        <div class="alert-success"><%= success[0] %></div>
+    <% } %>
+
+    <form action="/url" method="POST" class="shorten-form">
         <input
-            type="url"
+            type="text"
             name="url"
-            placeholder="Enter Your Original URL"
+            placeholder="Enter Your Original URL (https://...)"
             required
         >
-
+        <input
+            type="text"
+            name="customAlias"
+            placeholder="custom-alias (optional)"
+        >
         <button type="submit">
             Generate
         </button>
-
     </form>
 
     <table>
 
         <thead>
-
             <tr>
                 <th>S. No</th>
                 <th>ShortID</th>
                 <th>Redirect URL</th>
                 <th>Clicks</th>
+                <th>Actions</th>
             </tr>
-
         </thead>
 
         <tbody>
 
-            <% urls.forEach(function(url,index){ %>
+            <% urls.forEach(function(url, index) { %>
 
                 <tr>
 
                     <td>
-                        <%= index+1 %>
+                        <%= index + 1 %>
                     </td>
 
                     <td>
@@ -155,6 +233,13 @@
                         <%= url.visitHistory.length %>
                     </td>
 
+                    <td>
+                        <button class="btn-qr" onclick="showQR('<%= url.shortId %>')">QR</button>
+                        <form method="POST" action="/url/<%= url.shortId %>/delete" style="display:inline;" onsubmit="return confirm('Delete this URL?');">
+                            <button type="submit" class="btn-delete">Delete</button>
+                        </form>
+                    </td>
+
                 </tr>
 
             <% }) %>
@@ -164,6 +249,37 @@
     </table>
 
 </div>
+
+<div id="qr-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:1000;align-items:center;justify-content:center;">
+    <div style="background:#fff;padding:24px;border-radius:8px;text-align:center;position:relative;">
+        <button onclick="closeQRModal()" style="position:absolute;top:8px;right:12px;background:none;border:none;font-size:1.2rem;cursor:pointer;">✕</button>
+        <img id="qr-image" src="" alt="QR Code" style="max-width:280px;" />
+        <p id="qr-url" style="margin-top:8px;font-size:0.85rem;"></p>
+    </div>
+</div>
+
+<script>
+function showQR(shortId) {
+    fetch('/url/qr/' + shortId)
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('qr-image').src = data.qr;
+            document.getElementById('qr-url').textContent = 'http://localhost:' + (window.location.port || '8001') + '/' + shortId;
+            var modal = document.getElementById('qr-modal');
+            modal.style.display = 'flex';
+        })
+        .catch(() => alert('Could not generate QR code'));
+}
+
+function closeQRModal() {
+    document.getElementById('qr-modal').style.display = 'none';
+    document.getElementById('qr-image').src = '';
+}
+
+document.getElementById('qr-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeQRModal();
+});
+</script>
 
 </body>
 </html>

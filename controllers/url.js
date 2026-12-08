@@ -1,15 +1,48 @@
 const { nanoid } = require("nanoid");
 const URL = require("../models/url");
+const QRCode = require('qrcode');
 
 async function handleGenerateNewShortURL(req, res) {
-
     const body = req.body;
 
     if (!body.url) {
-        return res.status(400).send("URL is required");
+        req.flash('error', 'Please enter a valid URL');
+        return res.redirect('/');
     }
 
-    const shortID = nanoid(8);
+    // Validate URL format
+    try {
+        const parsed = new URL(body.url);
+        if (!['http:', 'https:'].includes(parsed.protocol)) {
+            req.flash('error', 'Please enter a valid URL starting with http:// or https://');
+            return res.redirect('/');
+        }
+    } catch {
+        req.flash('error', 'Please enter a valid URL');
+        return res.redirect('/');
+    }
+
+    // Handle custom alias
+    const customAlias = body.customAlias ? body.customAlias.trim() : '';
+    let shortID;
+
+    if (customAlias) {
+        const aliasRegex = /^[a-zA-Z0-9-]{3,20}$/;
+        if (!aliasRegex.test(customAlias)) {
+            req.flash('error', 'Alias must be 3-20 characters, letters, numbers, or hyphens only');
+            return res.redirect('/');
+        }
+
+        const existing = await URL.findOne({ shortId: customAlias });
+        if (existing) {
+            req.flash('error', 'Alias already taken');
+            return res.redirect('/');
+        }
+
+        shortID = customAlias;
+    } else {
+        shortID = nanoid(8);
+    }
 
     await URL.create({
         shortId: shortID,
@@ -18,11 +51,11 @@ async function handleGenerateNewShortURL(req, res) {
         createdBy: req.user?._id,
     });
 
-    return res.redirect("/");
+    req.flash('success', 'Short URL created successfully!');
+    return res.redirect('/');
 }
 
 async function handleGetAnalytics(req, res) {
-
     const shortId = req.params.shortId;
 
     const result = await URL.findOne({ shortId });
@@ -32,11 +65,32 @@ async function handleGetAnalytics(req, res) {
     return res.json({
         totalClicks: result.visitHistory.length,
         analytics: result.visitHistory,
-        id:shortId
+        id: shortId,
     });
+}
+
+async function handleDeleteURL(req, res) {
+    const { shortId } = req.params;
+    const url = await URL.findOne({ shortId });
+    if (!url) return res.status(404).json({ error: 'Not found' });
+    if (url.createdBy?.toString() !== req.user._id.toString()) return res.status(403).json({ error: 'Forbidden' });
+    await URL.deleteOne({ shortId });
+    req.flash('success', 'URL deleted successfully');
+    return res.redirect('/');
+}
+
+async function handleGetQRCode(req, res) {
+    const { shortId } = req.params;
+    const url = await URL.findOne({ shortId });
+    if (!url) return res.status(404).send('Not found');
+    const shortURL = `http://localhost:${process.env.PORT || 8001}/${shortId}`;
+    const qrDataURL = await QRCode.toDataURL(shortURL);
+    return res.json({ qr: qrDataURL });
 }
 
 module.exports = {
     handleGenerateNewShortURL,
     handleGetAnalytics,
+    handleDeleteURL,
+    handleGetQRCode,
 };

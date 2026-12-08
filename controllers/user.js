@@ -14,10 +14,12 @@ async function handleUserSignup(req, res) {
             password: hashedPassword,
         });
 
-        return res.redirect("/");
+        req.flash('success', 'Account created! Please log in.');
+        return res.redirect('/login');
     } catch (error) {
         if (error.code === 11000) {
-            return res.redirect('/signup?error=User+already+exists');
+            req.flash('error', 'User already exists');
+            return res.redirect('/signup');
         }
         throw error;
     }
@@ -28,10 +30,16 @@ async function handleUserLogin(req, res) {
         const { email, password } = req.body;
 
         const user = await User.findOne({ email });
-        if (!user) return res.redirect('/login?error=Invalid+credentials');
+        if (!user) {
+            req.flash('error', 'Invalid email or password');
+            return res.redirect('/login');
+        }
 
         const isMatch = await bcrypt.compare(password, user.password);
-        if (!isMatch) return res.redirect('/login?error=Invalid+credentials');
+        if (!isMatch) {
+            req.flash('error', 'Invalid email or password');
+            return res.redirect('/login');
+        }
 
         const token = jwt.sign(
             { _id: user._id, name: user.name, email: user.email },
@@ -40,9 +48,11 @@ async function handleUserLogin(req, res) {
         );
 
         res.cookie('token', token, { httpOnly: true });
+        req.flash('success', 'Welcome back!');
         return res.redirect('/');
     } catch (error) {
-        return res.redirect('/login?error=Invalid+credentials');
+        req.flash('error', 'Invalid email or password');
+        return res.redirect('/login');
     }
 }
 

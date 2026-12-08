@@ -1,0 +1,3 @@
+OK - no startup errors
+Server started at PORT 8001
+MongoDB Connected
