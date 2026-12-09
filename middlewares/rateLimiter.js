@@ -6,6 +6,7 @@ const loginLimiter = rateLimit({
   message: 'Too many login attempts, please try again after 15 minutes',
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
 });
 
 module.exports = { loginLimiter };
